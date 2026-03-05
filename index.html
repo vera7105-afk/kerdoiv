@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="hu">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Kérdőív - Modern Experience</title>
+    <!-- Modern Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --accent: #10b981;
+            --danger: #ef4444;
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            background: radial-gradient(circle at top right, #1e1b4b, #0f172a);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Background Decorations */
+        .blob {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            background: var(--primary);
+            filter: blur(80px);
+            opacity: 0.15;
+            z-index: -1;
+            border-radius: 50%;
+            animation: move 20s infinite alternate;
+        }
+
+        @keyframes move {
+            from {
+                transform: translate(-20%, -20%);
+            }
+
+            to {
+                transform: translate(20%, 20%);
+            }
+        }
+
+        /* Container & Glassmorphism */
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            position: relative;
+            transform: translateY(0);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .container.hidden {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        /* Header */
+        h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: var(--text-dim);
+            margin-bottom: 32px;
+        }
+
+        /* Tabs Navigation */
+        .tabs-header {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .tab-indicator {
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-indicator.active {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+            border-color: rgba(99, 102, 241, 0.3);
+            font-weight: 600;
+        }
+
+        /* Progress Bar Update */
+        .progress-wrapper {
+            margin-bottom: 24px;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        /* Question Area */
+        .question-text {
+            font-size: 1.25rem;
+            margin-bottom: 24px;
+            line-height: 1.4;
+        }
+
+        /* Buttons */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            padding: 16px 20px;
+            border-radius: 16px;
+            font-size: 1rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .option-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--primary);
+            transform: translateX(4px);
+        }
+
+        .option-btn.selected {
+            background: var(--primary);
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .option-btn::after {
+            content: '→';
+            opacity: 0;
+            transform: translateX(-10px);
+            transition: all 0.2s ease;
+        }
+
+        .option-btn:hover::after {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .action-btn {
+            margin-top: 32px;
+            width: 100%;
+            padding: 16px;
+            border-radius: 16px;
+            border: none;
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: var(--primary-hover);
+            transform: scale(1.02);
+        }
+
+        /* Admin / Results */
+        .admin-trigger {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: transparent;
+            border: none;
+            color: var(--text-dim);
+            font-size: 0.8rem;
+            cursor: pointer;
+            opacity: 0.5;
+            transition: opacity 0.3s;
+        }
+
+        .admin-trigger:hover {
+            opacity: 1;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 14px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: white;
+            font-family: inherit;
+            margin-bottom: 16px;
+        }
+
+        /* Charts */
+        .chart-item {
+            margin-bottom: 24px;
+        }
+
+        .chart-label {
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .chart-bar-bg {
+            height: 24px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .chart-bar-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 1s cubic-bezier(0.1, 0, 0.3, 1);
+        }
+
+        .chart-bar-val {
+            position: absolute;
+            right: 8px;
+            top: 2px;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .container {
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="blob"></div>
+
+    <!-- Survey Screen -->
+    <div id="survey-screen" class="container">
+        <div class="tabs-header" id="tabs-header"></div>
+        <h1>AI Kérdőív</h1>
+        <p class="subtitle">Mondd el a véleményed a mesterséges intelligenciáról.</p>
+
+        <div class="progress-wrapper">
+            <div class="progress-bar">
+                <div id="progress-fill" class="progress-fill"></div>
+            </div>
+        </div>
+
+        <div id="question-box">
+            <p class="question-text" id="question-text"></p>
+            <div class="options" id="options-container"></div>
+        </div>
+
+        <button id="submit-btn" class="action-btn hidden">Beküldés</button>
+    </div>
+
+    <!-- Thanks Screen -->
+    <div id="thanks-screen" class="container hidden">
+        <div style="text-align: center;">
+            <div style="font-size: 4rem; margin-bottom: 20px;">✨</div>
+            <h1>Köszönöm!</h1>
+            <p class="subtitle">A válaszaidat rögzítettük.</p>
+            <button onclick="location.reload()" class="action-btn" style="background: rgba(255,255,255,0.1)">Új
+                kitöltés</button>
+        </div>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="container hidden">
+        <h1>Admin Belépés</h1>
+        <p class="subtitle">Kérjük, adja meg a tanári jelszót.</p>
+        <input type="password" id="admin-pw" class="input-field" placeholder="Jelszó">
+        <p id="login-error" style="color:var(--danger); font-size: 0.85rem; margin-bottom: 12px; display:none;">Hibás
+            jelszó!</p>
+        <button id="login-btn" class="action-btn">Belépés</button>
+        <button onclick="showScreen('survey-screen')" class="action-btn"
+            style="background:transparent; margin-top: 8px;">Mégse</button>
+    </div>
+
+    <!-- Results Screen -->
+    <div id="results-screen" class="container hidden" style="max-width: 600px;">
+        <h1>Eredmények</h1>
+        <p class="subtitle" id="total-fills">Összes kitöltés: 0</p>
+
+        <div id="stats-container"></div>
+
+        <button onclick="location.reload()" class="action-btn">Vissza</button>
+    </div>
+
+    <button onclick="showScreen('login-screen')" class="admin-trigger">Tanári nézet</button>
+
+    <script>
+        const CONFIG = {
+            storageKey: 'ai_survey_results_v3',
+            adminPass: 'tanar2024',
+            sections: [
+                {
+                    id: 'general',
+                    title: "1. Állítások az AI-ról",
+                    subtitle: "Mondd el a véleményed a mesterséges intelligenciáról.",
+                    questions: [
+                        "A mesterséges intelligencia gondolkodik",
+                        "A mesterséges intelligencia el fogja venni az emberek többségének munkáját",
+                        "Nincs sok értelme a hagyományos dolgokat tanulni, mivel itt a mesterséges intelligencia",
+                        "Az AI csak egy divathullám",
+                        "A fele sem igaz annak, amit az AI-ról mondanak",
+                        "Ha valamit nem lehet megkülönböztetni a gondolkodástól, az gondolkodás",
+                        "A jövőben nem lehet majd megkerülni, hogy az ember értsen a mesterséges intelligenciához",
+                        "A mesterséges intelligencia csökkenteni fogja a társadalmi különbségeket"
+                    ],
+                    options: [
+                        { label: "Egyáltalán nem igaz", value: 1, color: "#ef4444" },
+                        { label: "Inkább nem igaz", value: 2, color: "#f97316" },
+                        { label: "Inkább igaz", value: 3, color: "#3b82f6" },
+                        { label: "Teljesen igaz", value: 4, color: "#2563eb" }
+                    ]
+                },
+                {
+                    id: 'personal',
+                    title: "3. Mennyire igaz rád az állítás",
+                    subtitle: "Személyes tapasztalataid az AI-val.",
+                    questions: [
+                        "Értem az AI-k működését",
+                        "Használom az AI-t",
+                        "Használtam már AI eszközt tanulásra az iskolában",
+                        "Használtam már AI eszközt a tanulásra otthon",
+                        "Használtam már AI eszközt, hogy helyettem oldjon meg iskolai feladatot"
+                    ],
+                    options: [
+                        { label: "Egyáltalán nem igaz", value: 1, color: "#c2410c" },
+                        { label: "Nem nagyon igaz", value: 2, color: "#d97706" },
+                        { label: "Igaz is, meg nem is", value: 3, color: "#94a3b8" },
+                        { label: "Kicsit igaz", value: 4, color: "#60a5fa" },
+                        { label: "Teljesen igaz", value: 5, color: "#1d4ed8" }
+                    ]
+                }
+            ]
+        };
+
+        let currentSectionIdx = 0;
+        let currentQuestionIdx = 0;
+        let allAnswers = {}; // { sectionId: [answers] }
+
+        function initSurvey() {
+            showQuestion(0, 0);
+        }
+
+        function showQuestion(sIdx, qIdx) {
+            currentSectionIdx = sIdx;
+            currentQuestionIdx = qIdx;
+
+            const section = CONFIG.sections[sIdx];
+            const q = section.questions[qIdx];
+
+            // Render Tabs
+            const tabsHeader = document.getElementById('tabs-header');
+            tabsHeader.innerHTML = '';
+            CONFIG.sections.forEach((s, i) => {
+                const tab = document.createElement('div');
+                tab.className = `tab-indicator ${i === sIdx ? 'active' : ''}`;
+                tab.innerText = `${i + 1}. rész`;
+                tabsHeader.appendChild(tab);
+            });
+
+            document.querySelector('#survey-screen h1').innerText = section.title;
+            document.querySelector('#survey-screen .subtitle').innerText = section.subtitle;
+            document.getElementById('question-text').innerText = q;
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            if (!allAnswers[section.id]) allAnswers[section.id] = [];
+
+            section.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                if (allAnswers[section.id][qIdx] === opt.value) {
+                    btn.classList.add('selected');
+                    btn.style.background = opt.color;
+                    btn.style.borderColor = opt.color;
+                }
+                btn.innerHTML = `<span>${opt.label}</span>`;
+                btn.onclick = () => selectOption(opt.value);
+                container.appendChild(btn);
+            });
+
+            // Calculate progress
+            let totalQuestions = CONFIG.sections.reduce((acc, s) => acc + s.questions.length, 0);
+            let questionsDone = 0;
+            for (let i = 0; i < sIdx; i++) questionsDone += CONFIG.sections[i].questions.length;
+            questionsDone += qIdx;
+
+            const progress = (questionsDone / (totalQuestions - 1)) * 100;
+            document.getElementById('progress-fill').style.width = `${progress}%`;
+
+            // Hide submit btn by default
+            document.getElementById('submit-btn').classList.add('hidden');
+        }
+
+        function selectOption(val) {
+            const section = CONFIG.sections[currentSectionIdx];
+            allAnswers[section.id][currentQuestionIdx] = val;
+
+            showQuestion(currentSectionIdx, currentQuestionIdx);
+
+            const isLastOfCurrentSection = (currentQuestionIdx === section.questions.length - 1);
+            const isLastSection = (currentSectionIdx === CONFIG.sections.length - 1);
+
+            if (isLastOfCurrentSection && isLastSection) {
+                // VERY END: Show submit button after a brief delay
+                setTimeout(() => {
+                    document.getElementById('submit-btn').classList.remove('hidden');
+                    document.getElementById('progress-fill').style.width = `100%`;
+                    document.getElementById('submit-btn').scrollIntoView({ behavior: 'smooth', block: 'end' });
+                }, 400);
+            } else {
+                // Continue to next question/section
+                setTimeout(() => {
+                    if (!isLastOfCurrentSection) {
+                        showQuestion(currentSectionIdx, currentQuestionIdx + 1);
+                    } else {
+                        showQuestion(currentSectionIdx + 1, 0);
+                    }
+                }, 400);
+            }
+        }
+
+        function showScreen(id) {
+            document.querySelectorAll('.container').forEach(c => c.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            if (id === 'results-screen') renderResults();
+        }
+
+        document.getElementById('submit-btn').onclick = () => {
+            const data = JSON.parse(localStorage.getItem(CONFIG.storageKey) || '[]');
+            data.push({ answers: allAnswers, date: new Date().toISOString() });
+            localStorage.setItem(CONFIG.storageKey, JSON.stringify(data));
+            showScreen('thanks-screen');
+        };
+
+        document.getElementById('login-btn').onclick = () => {
+            const val = document.getElementById('admin-pw').value;
+            if (val === CONFIG.adminPass) {
+                showScreen('results-screen');
+            } else {
+                document.getElementById('login-error').style.display = 'block';
+            }
+        };
+
+        function renderResults() {
+            const data = JSON.parse(localStorage.getItem(CONFIG.storageKey) || '[]');
+            document.getElementById('total-fills').innerText = `Összes kitöltés: ${data.length}`;
+
+            const container = document.getElementById('stats-container');
+            container.innerHTML = '';
+
+            CONFIG.sections.forEach(section => {
+                const sectionHeader = document.createElement('h2');
+                sectionHeader.style.cssText = "margin: 40px 0 20px; font-size: 1.5rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 10px;";
+                sectionHeader.innerText = section.title;
+                container.appendChild(sectionHeader);
+
+                section.questions.forEach((q, qIdx) => {
+                    const qDiv = document.createElement('div');
+                    qDiv.className = 'chart-item';
+                    qDiv.innerHTML = `<strong class="chart-label">${q}</strong>`;
+
+                    section.options.forEach(opt => {
+                        const count = data.filter(d => d.answers[section.id] && d.answers[section.id][qIdx] === opt.value).length;
+                        const pct = data.length > 0 ? (count / data.length) * 100 : 0;
+
+                        qDiv.innerHTML += `
+                            <div style="margin-bottom:12px">
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px">
+                                    <span style="font-size:0.75rem; color:var(--text-dim)">${opt.label}</span>
+                                    <span style="font-size:0.75rem; color:var(--text-dim)">${Math.round(pct)}%</span>
+                                </div>
+                                <div class="chart-bar-bg">
+                                    <div class="chart-bar-fill" style="width: 0%; background: ${opt.color}"></div>
+                                    <span class="chart-bar-val">${count} fő</span>
+                                </div>
+                            </div>
+                        `;
+
+                        setTimeout(() => {
+                            const bars = qDiv.querySelectorAll('.chart-bar-fill');
+                            bars[bars.length - 1].style.width = `${pct}%`;
+                        }, 100);
+                    });
+
+                    container.appendChild(qDiv);
+                });
+            });
+        }
+
+        initSurvey();
+    </script>
+</body>
+
+</html>
